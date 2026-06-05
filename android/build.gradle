@@ -1,0 +1,32 @@
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+// geolocator_android (and similar plugins) reference flutter.compileSdkVersion in their
+// own build.gradle, but the new Flutter Gradle plugin only exposes this on the :app module.
+// Provide a fallback ext map so those plugin builds don't fail.
+subprojects { proj ->
+    if (proj.name != 'app') {
+        proj.ext.flutter = [
+            compileSdkVersion: 34,
+            minSdkVersion    : 21,
+            targetSdkVersion : 34,
+            ndkVersion       : "23.1.7779620",
+        ]
+    }
+}
+
+rootProject.buildDir = "../build"
+subprojects {
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+}
+subprojects {
+    project.evaluationDependsOn(":app")
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}
